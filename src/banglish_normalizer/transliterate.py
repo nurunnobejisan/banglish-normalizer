@@ -117,20 +117,20 @@ def _transliterate_word(word: str) -> str:
     return "".join(result)
 
 
+def _split_token(tok: str) -> tuple[str, str, str]:
+    """Split a token into (leading punctuation, lowercase letters, trailing punctuation).
+
+    Tokens without any ASCII letters (digits, Bangla words, punctuation-only runs)
+    are returned verbatim in the third slot so callers can pass them through.
+    """
+    m = re.match(r"^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$", tok)
+    if m is None:
+        return "", "", tok
+    return m.group(1), m.group(2).lower(), m.group(3)
+
+
 def transliterate(text: str) -> str:
     """Transliterate Banglish text to Bangla script."""
-
-    def _convert_token(tok: str) -> str:
-        # Separate leading/trailing punctuation.
-        m = re.match(r"^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$", tok)
-        if not m:
-            return tok
-        pre, word, post = m.group(1), m.group(2), m.group(3)
-        # variant normalise at whole-word level
-        low = word.lower()
-        if low in VARIANTS:
-            low = VARIANTS[low]
-        return pre + _transliterate_word(low) + post
 
     from .lexicon import LEXICON
 
@@ -155,24 +155,32 @@ def transliterate(text: str) -> str:
     i = 0
     n = len(tokens)
     while i < n:
-        # try two-token phrase
-        if i + 1 < n:
-            key = (tokens[i] + " " + tokens[i + 1]).lower()
-            # strip punctuation for lookup
-            key_clean = re.sub(r"[^a-z ]", "", key)
-            if key_clean in PHRASE_LEXICON:
-                out.append(PHRASE_LEXICON[key_clean])
-                i += 2
-                continue
-        tok = tokens[i]
-        # separate leading/trailing punctuation
-        m = re.match(r"^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$", tok)
-        if not m:
-            out.append(tok)
+        pre, core, post = _split_token(tokens[i])
+
+        # One-token phrases (e.g. "asalamualaikum") must be checked before the
+        # phonetic fallback; previously only two-token keys were ever looked up.
+        if core in PHRASE_LEXICON:
+            out.append(pre + PHRASE_LEXICON[core] + post)
             i += 1
             continue
-        pre, word, post = m.group(1), m.group(2), m.group(3)
-        low = word.lower()
+
+        # Two-token phrases: normalise both words for lookup, but keep the
+        # first token's opening punctuation and the second token's closing
+        # punctuation so "dui, ta!" does not silently lose its "!".
+        if i + 1 < n:
+            _, next_core, next_post = _split_token(tokens[i + 1])
+            key = f"{core} {next_core}"
+            if key in PHRASE_LEXICON:
+                out.append(pre + PHRASE_LEXICON[key] + next_post)
+                i += 2
+                continue
+
+        if not core:
+            out.append(pre + core + post)
+            i += 1
+            continue
+
+        low = core
         if low in LEXICON:
             out.append(pre + LEXICON[low] + post)
         elif low in VARIANTS and VARIANTS[low] in LEXICON:

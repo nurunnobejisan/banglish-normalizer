@@ -11,4 +11,4 @@
 - Type hints, `py.typed`, issue templates.
 
 ### Measured
-- Transliteration accuracy on bundled pairs: 639/640 = 99.8%.
+- Transliteration accuracy on bundled pairs: 640/640 = 100%.

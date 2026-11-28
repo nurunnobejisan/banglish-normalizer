@@ -87,10 +87,12 @@ accuracy corpus; CI runs pytest, ruff and mypy on Python 3.10–3.13.
 - v0.1.0. Implementations of `detect`, `transliterate`, `normalize` and
   `normalize_query` are in place.
 - Transliteration accuracy on the bundled pair set (640 pairs):
-  **639/640 = 99.8%** (measured 2026-11-28). This includes a curated word-level
-  lexicon and a small phrase-level lexicon for contractions (e.g. "dui ta" ->
-  "দুইটা"); unseen words fall back to a rule-based phonetic mapper, whose
-  accuracy on novel words is **not measured yet**.
+  **640/640 = 100%** (measured 2026-11-28). This includes a curated word-level
+  lexicon and a phrase-level lexicon for contractions (e.g. "dui ta" ->
+  "দুইটা") and whole-word phrases (e.g. "asalamualaikum" ->
+  "আসসালামু আলাইকুম"), with surrounding punctuation preserved. Unseen words
+  fall back to a rule-based phonetic mapper, whose accuracy on novel words is
+  **not measured yet**.
 - Known limitations: the phonetic fallback is best-effort for words outside the
   lexicon; Bangla spelling variants and regional forms are not all covered.
 

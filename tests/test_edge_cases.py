@@ -40,6 +40,18 @@ class TestNormalize:
         assert normalize("  bhalo   kemon\n\n\n\ntha  ") == "bhalo kemon\n\ntha"
 
 
+class TestPhraseLexicon:
+    def test_single_token_phrase_is_looked_up(self) -> None:
+        assert transliterate("asalamualaikum") == "আসসালামু আলাইকুম"
+
+    def test_two_token_phrase_keeps_surrounding_punctuation(self) -> None:
+        assert transliterate("dui, ta!") == "দুইটা!"
+        assert transliterate("(koto tuku)?") == "(কতটুকু)?"
+
+    def test_non_letter_tokens_pass_through(self) -> None:
+        assert transliterate("123 !!! আমি") == "123 !!! আমি"
+
+
 class TestDetect:
     def test_empty_text_defaults_to_english(self) -> None:
         result = detect("")

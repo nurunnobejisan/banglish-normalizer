@@ -37,12 +37,15 @@ _BANGLISH_HINTS = re.compile(
 
 
 def _token_language(tok: str) -> Literal["en", "bn", "banglish"]:
-    has_bn = bool(_BANGLA_RE.search(tok))
-    has_la = bool(_LATIN_RE.search(tok))
+    # Classify the word itself, not the sentence punctuation attached to it.
+    # "kemon?" and "achi." are Banglish; "!!!" stays English (no letters).
+    core = re.sub(r"^[^\w]+|[^\w]+$", "", tok)
+    has_bn = bool(_BANGLA_RE.search(core))
+    has_la = bool(_LATIN_RE.search(core))
     if has_bn and not has_la:
         return "bn"
     if has_la and not has_bn:
-        low = tok.lower()
+        low = core.lower()
         if low in LEXICON:
             return "banglish"
         if low in _ENGLISH_WORDS:

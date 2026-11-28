@@ -78,6 +78,15 @@ class TestDetect:
         result = detect("Banglaবাংলা")
         assert result.tokens[0].language == "banglish"
 
+    def test_trailing_question_mark_does_not_hide_banglish(self) -> None:
+        result = detect("kemon?")
+        assert result.language == "banglish"
+        assert [token.token for token in result.tokens] == ["kemon?"]
+
+    def test_sentence_punctuation_does_not_create_false_mixed_label(self) -> None:
+        assert detect("ami bhalo achi.").language == "banglish"
+        assert detect('"bhalo"').language == "banglish"
+
 
 class TestQuery:
     def test_return_both_scripts(self) -> None:

@@ -54,6 +54,10 @@ normalize_query("Ami Bhalo Achi", return_both=True)  # -> ("আমি ভাল�
 | `normalize(text, digits_to="bn")` | `str` | NFC, ZWJ/ZWSP cleanup, digit conversion, whitespace cleanup |
 | `normalize_query(text, return_both=False)` | `str \| tuple[str, str]` | Hybrid retrieval forms: Bangla only, or Bangla + Latin |
 
+`detect()` classifies the word inside each token, ignoring surrounding
+punctuation: `detect("kemon?")` is `banglish`, and the reported token text is
+unchanged.
+
 `digits_to` accepts `"bn"`, `"ascii"` or `"keep"`; any other value raises `ValueError`.
 
 ### CLI

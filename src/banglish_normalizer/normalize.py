@@ -18,7 +18,8 @@ def _nfc(text: str) -> str:
 
 def _fix_zwj(text: str) -> str:
     # Collapse runs of ZWJ and remove ZWJ at string boundaries / around spaces.
-    text = text.replace("\u200d\u200d", "\u200d")
+    # A single replace only halves a run; use a regex so any length collapses.
+    text = re.sub(r"\u200d{2,}", "\u200d", text)
     text = re.sub(r"\s\u200d", " ", text)
     text = re.sub(r"\u200d\s", " ", text)
     return text
@@ -31,6 +32,8 @@ def normalize(text: str, *, digits_to: str = "bn") -> str:
         text = text.translate(_ASCII_TO_BN)
     elif digits_to == "ascii":
         text = text.translate(_BN_TO_ASCII)
+    elif digits_to != "keep":
+        raise ValueError("digits_to must be one of 'bn', 'ascii' or 'keep'")
     # punctuation / whitespace cleanup
     text = text.replace("\u200b", "")  # zero-width space
     # keep ZWNJ (U+200C) as-is; it is significant for ya-phala rendering

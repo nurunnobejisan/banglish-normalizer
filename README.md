@@ -74,13 +74,36 @@ banglish --version
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    IN["Mixed Input (Bangla / Banglish / English)"] --> API["api.py & cli.py"]
+    API --> DET["detect.py (Script + Lexicon Heuristics -> Detection)"]
+    API --> TRN["transliterate.py (Variant -> Phrase -> Word Lexicon -> Phonetics)"]
+    API --> NRM["normalize.py (NFC, ZWJ/ZWSP, Digits, Whitespace)"]
+    API --> QRY["query.py (Hybrid Bangla + Latin Retrieval Forms)"]
+```
+
+`types.py` holds frozen `Detection` / `TokenDetection` dataclasses; `lexicon.py` holds the curated variant, phrase, and word tables.
+
+## Project Structure
+
 ```text
-api.py ── detect ─────> detect.py  (script check + lexicon/English heuristics)
-      ├─ transliterate > transliterate.py (variant → phrase → word lexicon → phonetics)
-      ├─ normalize ────> normalize.py (unicodedata NFC + ZWJ/digit/space rules)
-      └─ normalize_query > query.py (latin lowercase → transliterate → normalize)
-types.py holds frozen Detection / TokenDetection dataclasses.
-cli.py is a thin argparse wrapper with a shared _render() dispatch.
+banglish-normalizer/
+├── src/banglish_normalizer/
+│   ├── __init__.py              # Public exports (detect, transliterate, normalize, normalize_query)
+│   ├── api.py                   # High-level orchestration functions
+│   ├── cli.py                   # `banglish` CLI entrypoint
+│   ├── detect.py                # Script & Banglish/English language detection
+│   ├── lexicon.py               # Variant, phrase, and word transliteration tables
+│   ├── normalize.py             # Unicode NFC, ZWJ/ZWSP, digit, and whitespace normalization
+│   ├── query.py                 # Search/RAG dual-form query normalization
+│   ├── transliterate.py         # Lexicon + rule-based phonetic fallback engine
+│   └── types.py                 # Frozen Detection & TokenDetection dataclasses
+├── tests/
+│   ├── data/banglish_pairs.tsv  # 640-pair transliteration accuracy corpus
+│   └── test_*.py                # Pytest unit, CLI, lexicon, edge-case & accuracy tests
+├── pyproject.toml               # Hatchling build, Ruff, Mypy, and Pytest config
+└── CHANGELOG.md
 ```
 
 The package has no runtime dependencies. `tests/data/banglish_pairs.tsv` is the
@@ -117,6 +140,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - Improve the phonetic fallback for unseen words.
 - Add Bangla-month date parsing helpers.
 - Expand the pair dataset toward 1,000+ pairs.
+
+## Ecosystem
+
+Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan) Bangla AI Stack:
+
+- [`BanglaTau`](https://github.com/nurunnobejisan/BanglaTau) — Executable tool-calling benchmark for Bangla and Banglish agents
+- [`niyom`](https://github.com/nurunnobejisan/niyom) — Time-aware knowledge graph, API, and MCP server for Bangladesh Bank circulars
+- [`SEO-Studio`](https://github.com/nurunnobejisan/SEO-Studio) — Universal SEO & GEO auditing web app and Chrome MV3 extension
+- [`lambda-afterwork`](https://github.com/nurunnobejisan/lambda-afterwork) — Post-response background execution and AST checker for AWS Lambda
 
 ## License
 

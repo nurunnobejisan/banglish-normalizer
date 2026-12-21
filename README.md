@@ -5,12 +5,9 @@
 > Detect, transliterate and normalize Banglish (romanised Bengali) and Bangla text.  
 > বাংলিশ (রোমানাইজড বাংলা) ও বাংলা টেক্সট ডিটেক্ট, ট্রান্সলিটারেট ও নরমালাইজ করুন।
 
-[![PyPI](https://img.shields.io/pypi/v/banglish-normalizer?style=flat-square)](https://pypi.org/project/banglish-normalizer/)
 [![CI](https://img.shields.io/github/actions/workflow/status/nurunnobejisan/banglish-normalizer/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/nurunnobejisan/banglish-normalizer/actions/workflows/ci.yml)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/nurunnobejisan/banglish-normalizer?style=flat-square&logo=github)](https://github.com/nurunnobejisan/banglish-normalizer/stargazers)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-7c3aed?style=flat-square)](CONTRIBUTING.md)
 
 </div>
 
@@ -21,11 +18,7 @@ that have to handle mixed Bangla / English / Banglish input.
 
 ## Install
 
-```bash
-pip install banglish-normalizer
-```
-
-From source:
+Not yet published on PyPI; install from source:
 
 ```bash
 git clone https://github.com/nurunnobejisan/banglish-normalizer.git
